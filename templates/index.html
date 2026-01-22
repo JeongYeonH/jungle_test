@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Stylish&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <title>크래프톤 정글 | 나홀로메모장 ver2.0</title>
+
+    <style type="text/css">
+        * {
+            font-family: "Stylish", sans-serif;
+        }
+
+        .wrap {
+            width: 900px;
+            margin: auto;
+        }
+
+        .big-main-title {
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .comment {
+            color: blue;
+            font-weight: bold;
+        }
+
+        .posting-box {
+            width: 520px;
+        }
+
+        .posting-box .form-group {
+            margin-bottom: 20px;
+        }
+
+        .card{
+            width: 360px;
+            margin: 0px 10px;
+            margin-top: 20px;
+        }
+
+        .card-body{
+            margin: 10px 5px;
+        }
+
+        .edit-button,
+        .delete-button,
+        .save-button{
+            width: 50px;
+            height: 40px; 
+            color: white;
+            border: none;             
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .edit-button{
+            background-color: #4cc0c9;
+        }
+
+        .edit-button:hover{
+            background-color: #378b91;
+        }
+
+        .delete-button{
+            background-color: #ff4d4d;
+        }
+
+        .delete-button:hover{
+            background-color: #c53f3f;
+        }
+
+        .link-like{
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .link-like:hover{
+            text-decoration: underline;
+        }
+        .card-title, .card-text, .card-likes {
+            margin-bottom: 15px;
+        }
+
+        .edit-mode{
+            display: flex;
+            flex-direction: column; 
+            gap: 20px; 
+        }
+
+        .edit-mode input, 
+        .edit-mode textarea {
+            border: 1px solid #dee2e6; 
+            border-radius: 6px;       
+            outline: none;
+        }
+
+        .edit-mode input:focus, 
+        .edit-mode textarea:focus {
+            box-shadow: 0 0 0 3px rgba(134, 190, 255, 0.5); 
+        }
+
+        .save-button{
+            background-color: #29a748;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="p-5 mb-4" style="background-color:#e4e8ee;">
+            <div class="big-main-title">
+                <h1 class="display-4">
+                    <span>나홀로메모장 </span>
+                    <span style="background-color:#7a7a7a; color:white; padding: 2px 8px;"> ver2.0</span>
+                </h1>
+            </div>
+
+            <div class="posting-box">
+                <div class="form-group">
+                    <input id="memo-title" class="form-control" placeholder="제목을 입력하세요" />
+                </div>
+                <div class="form-group">
+                    <textarea id="memo-content" class="form-control" rows="2" placeholder="내용을 입력하세요"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="postMemo()">저장하기</button>
+            </div>
+        </div>
+
+        <div id="card-list" class="row row-cols-1 row-cols-3 g-4">
+        </div>
+    </div>
+
+    <!-- 이 부분은 절대 지우지 마세요. -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 이 부분은 절대 지우지 마세요. -->
+
+    <script>
+        $(document).ready(function () {
+            $("#card-list").html("");
+            showMemos();
+        });
+
+
+        function postMemo() {
+            let title = $("#memo-title").val();
+            let text = $("#memo-content").val();
+
+            $.ajax({
+                type: "POST",
+                url: "/memo",
+                data: { title_give: title, text_give: text },
+                success: function (response) {
+                    if (response["result"] == "success") {
+                        alert("포스팅 성공!");
+                        window.location.reload();
+                    } else {
+                        alert("서버 오류!");
+                    }
+                },
+            });
+        }
+
+        function showMemos() {
+            $.ajax({
+                type: "GET",
+                url: "/memo",
+                data: {},
+                success: function (response) {
+                    let memos = response["memos"];
+                    for (let i = 0; i < memos.length; i++) {
+                        makeCard(memos[i]["id"], memos[i]["title"], memos[i]["text"], memos[i]["like"]);
+                    }
+                },
+            });     
+        }
+
+        function makeCard(id, title, text, likes) {
+            let tempHtml = `
+                <div class="card">
+                    <div class="card-body" id="card-${id}"vbid="card-${id}">
+                        <div class="view-mode">
+                            <p class="card-title">${title}</p>
+                            <p class="card-text">${text}</p>
+                            <p class="card-likes">${likes}</p>
+                            <div>
+                                <button type="submit" class="edit-button" onclick="toggleEdit(this)">수정</button>
+                                <button type="submit" class="delete-button" onclick="">삭제</button>  
+                                <a href="#" class="link-like" onclick="likeMemo('${id}')">
+                                    좋아요!<i class="bi bi-hand-thumbs-up"></i> 
+                                </a>  
+                            </div>
+                        </div> 
+                        
+                        <div class="edit-mode" style="display:none;">
+                            <input type="text" class="new-title" value="${title}">
+                            <textarea class="new-text">${text}</textarea>
+                            <button class="save-button" onclick="saveEdit('${id}', this)">저장</button>
+                        </div>
+                    </div>
+                </div>`;
+            $("#card-list").append(tempHtml);
+        }
+
+        function toggleEdit(btn){
+            let card_body = $(btn).closest('.card-body');
+            card_body.find('.view-mode').toggle();
+            card_body.find('.edit-mode').toggle();
+        }
+
+        function saveEdit(id, btn){
+            let card_body = $(btn).closest('.card-body');
+            let new_title = card_body.find('.new-title').val();
+            let new_text = card_body.find('.new-text').val();
+            
+            $.ajax({
+                type: "POST",
+                url: "/memo/update",
+                data: { 
+                    id_give: id, 
+                    title_give: new_title, 
+                    text_give: new_text },
+                success: function (response) {
+                    if (response["result"] == "success") {
+                        alert("수정 완료!");
+                        toggleEdit();
+                        window.location.reload();
+                    } else {
+                        alert("서버 오류!");
+                    }
+                },
+            });
+        }
+
+        function likeMemo(id){
+            $.ajax({
+                type: "POST",
+                url: "/memo/like",
+                data: { id_give : id},
+                success: function(response){
+                    if (response['result'] == 'success') {
+                        alert('좋아요 완료!')
+                        $("#card-list").empty();
+                        showMemos();
+                    } else {
+                        alert('좋아요 실패ㅠㅠ')
+                    }
+                }     
+            });
+        }
+    </script>
+</body>
+
+</html>
