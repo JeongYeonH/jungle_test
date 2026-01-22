@@ -20,8 +20,8 @@ def read_memos():
    all_memos = list(db.memos.find({}).sort('like', -1 ))
 
    for memo in all_memos:
-        memo['id'] = str(memo['_id'])
-        del memo['_id']
+      memo['id'] = str(memo['_id'])
+      del memo['_id']
 
    return jsonify({'result':'success', 'memos': all_memos})
 
@@ -61,6 +61,15 @@ def like_memo():
          return jsonify({'result': 'success'})
    else:
          return jsonify({'result': 'failure'})
+   
+
+@app.route('/memo/delete', methods=['POST'])
+def delete_memo():
+   id_receive = request.form['id_give']
+   db.memos.delete_one({'_id': ObjectId(id_receive) })
+
+   return jsonify({'result': 'success'})
+
 
 if __name__ == '__main__':
    app.run('0.0.0.0',port=5000,debug=True)
