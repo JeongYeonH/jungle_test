@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from bson.objectid import ObjectId
 
 from pymongo import MongoClient
-client = MongoClient('localhost', 27017)
+client = MongoClient('mongodb://test:test@52.79.109.78', 27017)
 db = client.dbjungle
 
 @app.route('/')
